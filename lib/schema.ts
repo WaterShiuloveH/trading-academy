@@ -6,6 +6,7 @@ export const countries = {
   Kenya: "KE",
 } as const;
 export function phone(number: string, country: string) {
+  if (!Object.hasOwn(countries, country)) return;
   const code = countries[country as keyof typeof countries];
   if (!code || !/^[+()\d .-]+$/.test(number)) return;
   const value = parse(number, code);
