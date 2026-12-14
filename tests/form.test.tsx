@@ -55,3 +55,35 @@ it("recovers from timeout and sends only one request on repeated submit", async 
   await screen.findByText(/Thank you/);
   expect(window.dataLayer).toEqual([{ event: "academy_signup" }]);
 });
+it("waits for first blur then revalidates each edit before submission", async () => {
+  render(<Page />);
+  const email = screen.getByLabelText("Email address");
+  const change = (value: string) =>
+    fireEvent.change(email, { target: { value } });
+  fireEvent.focus(email);
+  change("test@");
+  expect(screen.queryByRole("alert")).toBeNull();
+  fireEvent.blur(email);
+  await screen.findByText("Enter a valid email address.");
+  expect(screen.getAllByRole("alert")).toHaveLength(1);
+  fireEvent.focus(email);
+  change("test@example");
+  expect(screen.getByRole("alert")).toBeTruthy();
+  change("test@example.org");
+  await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+  change("test@");
+  await screen.findByText("Enter a valid email address.");
+});
+it("rechecks a touched WhatsApp number when the country changes", async () => {
+  render(<Page />);
+  const country = screen.getByLabelText("Country");
+  const number = screen.getByLabelText(/WhatsApp number/);
+  fireEvent.change(country, { target: { value: "Kenya" } });
+  fireEvent.blur(country);
+  expect(screen.queryByRole("alert")).toBeNull();
+  fireEvent.change(number, { target: { value: "+2348012345678" } });
+  fireEvent.blur(number);
+  await screen.findByText("Check the number and country.");
+  fireEvent.change(country, { target: { value: "Nigeria" } });
+  await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+});

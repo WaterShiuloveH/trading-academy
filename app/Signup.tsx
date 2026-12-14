@@ -9,8 +9,12 @@ export default function Signup() {
     register,
     handleSubmit,
     control,
-    formState: { errors, isSubmitting },
-  } = useForm<Fields>({ resolver: zodResolver(schema) });
+    formState: { errors, isSubmitting, touchedFields, isSubmitted },
+  } = useForm<Fields>({
+    resolver: zodResolver(schema),
+    mode: "onTouched",
+    reValidateMode: "onChange",
+  });
   const source = useRef({});
   useEffect(() => {
     source.current = attribution();
@@ -54,7 +58,12 @@ export default function Signup() {
     <form noValidate onSubmit={(event) => handleSubmit(submit)(event)}>
       {(["name", "email", "country", "whatsapp"] as const).map((key) => {
         const attrs = {
-          ...register(key),
+          ...register(
+            key,
+            key === "country" && (touchedFields.whatsapp || isSubmitted)
+              ? { deps: "whatsapp" }
+              : {},
+          ),
           required: true,
           "aria-invalid": !!errors[key],
           "aria-describedby": errors[key] ? key + "-error" : undefined,
