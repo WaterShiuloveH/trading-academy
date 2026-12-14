@@ -1,5 +1,13 @@
 import { z } from "zod";
-import parse from "libphonenumber-js";
+import parse, {
+  getCountryCallingCode,
+  type MetadataJson,
+} from "libphonenumber-js/core";
+import data from "./phone-data.json";
+const metadata = data as unknown as MetadataJson;
+export function dialCode(country: (typeof countries)[keyof typeof countries]) {
+  return getCountryCallingCode(country, metadata);
+}
 export const countries = {
   Nigeria: "NG",
   "South Africa": "ZA",
@@ -9,7 +17,7 @@ export function phone(number: string, country: string) {
   if (!Object.hasOwn(countries, country)) return;
   const code = countries[country as keyof typeof countries];
   if (!code || !/^[+()\d .-]+$/.test(number)) return;
-  const value = parse(number, code);
+  const value = parse(number, code, metadata);
   if (value?.country === code && value.isPossible()) return value.number;
 }
 export const schema = z

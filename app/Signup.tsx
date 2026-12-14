@@ -2,8 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { getCountryCallingCode } from "libphonenumber-js";
-import { schema, countries, phone, type Fields } from "../lib/schema";
+import { dialCode, schema, countries, phone, type Fields } from "../lib/schema";
 import { track, attribution } from "../lib/tracking";
 export default function Signup() {
   const {
@@ -80,7 +79,7 @@ export default function Signup() {
             ) : (
               <span className="flex items-center gap-2">
                 {key === "whatsapp" && country && (
-                  <span>+{getCountryCallingCode(country)}</span>
+                  <span>+{dialCode(country)}</span>
                 )}
                 <input
                   {...attrs}
