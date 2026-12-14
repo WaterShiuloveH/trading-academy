@@ -8,7 +8,20 @@ Use Node.js 24 with npm. Run `npm ci`, then `npm run dev`. Open [the campaign ex
 
 ## Check the build
 
-Run `npm run lint`, `npm run build`, `npm run typecheck`, `npm test`, then `npx playwright install chromium --only-shell` and `npm run test:e2e`. Playwright starts the production server on port 3418. Use `npm start` for a manual production preview.
+```sh
+npm run lint
+npm run build
+npm run typecheck
+npm test
+npx playwright install chromium firefox webkit
+npm run test:e2e
+```
+
+Playwright starts the production build on 127.0.0.1:3431. Stop any older preview on that port before testing. The browser suite checks eight widths, validation, a failed submission and a successful retry. Vitest covers the API, phone parsing, campaign attribution, timeouts, duplicate submissions and structural accessibility. The DOM audit excludes visual contrast.
+
+For a mobile Lighthouse report, start `npm start -- -H 127.0.0.1 -p 3431` and run `npm run audit:mobile` in another terminal with Chrome installed. Open lighthouse.html locally. Browser checks require permission to launch browser processes.
+
+Development and production builds regenerate phone metadata for Nigeria, South Africa and Kenya. When adding markets, update both lib/schema.ts and scripts/phone-data.mjs and rerun the build and tests.
 
 ## Verify a registration
 
