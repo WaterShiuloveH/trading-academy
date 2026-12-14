@@ -1,0 +1,109 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { getCountryCallingCode } from "libphonenumber-js";
+import { schema, countries, phone, type Fields } from "../lib/schema";
+import { track, attribution } from "../lib/tracking";
+export default function Signup() {
+  const {
+    register,
+    handleSubmit,
+    control,
+    formState: { errors, isSubmitting },
+  } = useForm<Fields>({ resolver: zodResolver(schema) });
+  const source = useRef({});
+  useEffect(() => {
+    source.current = attribution();
+  }, []);
+  const country =
+    countries[useWatch({ control, name: "country" }) as keyof typeof countries];
+  const [status, setStatus] = useState("idle");
+  const busy = useRef(false);
+  async function submit(values: Fields) {
+    if (busy.current) return;
+    busy.current = true;
+    setStatus("idle");
+    try {
+      const response = await fetch("/api/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...source.current,
+          ...values,
+          whatsapp: phone(values.whatsapp, values.country),
+        }),
+        signal: AbortSignal.timeout(12000),
+      });
+      if (!response.ok || !(await response.json()).success) throw Error();
+      setStatus("done");
+      track();
+    } catch {
+      busy.current = false;
+      setStatus("error");
+    }
+  }
+  if (status === "done")
+    return (
+      <article role="status">
+        <h3>Thank you for signing up!</h3>You’ve successfully registered for
+        Trading Academy.
+      </article>
+    );
+  return (
+    <form noValidate onSubmit={(event) => handleSubmit(submit)(event)}>
+      {(["name", "email", "country", "whatsapp"] as const).map((key) => {
+        const attrs = {
+          ...register(key),
+          required: true,
+          "aria-invalid": !!errors[key],
+          "aria-describedby": errors[key] ? key + "-error" : undefined,
+        };
+        return (
+          <label key={key}>
+            {
+              {
+                name: "Full name",
+                email: "Email address",
+                country: "Country",
+                whatsapp: "WhatsApp number",
+              }[key]
+            }
+            {key === "country" ? (
+              <select {...attrs} defaultValue="">
+                <option value="">Select a country</option>
+                {Object.keys(countries).map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+            ) : (
+              <div className="flex items-center gap-2">
+                {key === "whatsapp" && country && (
+                  <span>+{getCountryCallingCode(country)}</span>
+                )}
+                <input
+                  {...attrs}
+                  type={
+                    key === "name" ? "text" : key === "email" ? "email" : "tel"
+                  }
+                  autoComplete={key === "whatsapp" ? "tel" : key}
+                />
+              </div>
+            )}
+            {errors[key] && (
+              <span id={key + "-error"} role="alert">
+                {errors[key].message}
+              </span>
+            )}
+          </label>
+        );
+      })}
+      {status === "error" && (
+        <p role="alert">Registration failed. Please try again.</p>
+      )}
+      <button disabled={isSubmitting}>
+        {isSubmitting ? "Signing up…" : "Sign up now"}
+      </button>
+    </form>
+  );
+}

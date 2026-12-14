@@ -1,30 +1,171 @@
 @import "tailwindcss";
-body{font:16px/1.55 Arial,sans-serif;color:#102740}
-header,.hero{background:#091e34;color:white}
-nav,.wrap{width:min(1120px,90%);margin:auto;padding:72px 0}
-nav,b,a,small,button{display:flex;align-items:center;gap:10px}
-nav{padding:22px 0;border-bottom:1px solid #ffffff30;gap:30px}
-b{margin-right:auto;font-size:20px;letter-spacing:-.8px}
-b svg,.hero small,em,nav a:last-child{color:#69f2bd}
-a,button{font-weight:bold;width:fit-content;cursor:pointer}
-a:hover{text-decoration:underline}
-small{font:bold 12px monospace;letter-spacing:1.4px;color:#00674c}
-h1,h2,h3{font-weight:700;line-height:1.05;letter-spacing:-.055em;margin:20px 0}
-h1{font-size:clamp(42px,6.4vw,82px)}
-em{font-style:normal}
-h2{font-size:clamp(36px,4vw,54px);margin-bottom:32px}
-h3{font-size:26px;margin-top:38px}
-p{max-width:440px;color:#46596d}
-.hero p{color:#ccdaea;font-size:18px}
-.cta,button{padding:16px 24px;background:#69f2bd;color:#091e34;border-radius:9px;margin-top:30px;justify-content:center}
-article,form{padding:28px;border:1px solid #dce6eb;border-radius:18px;background:white}
-article{display:flex;flex-direction:column}
-article p{margin-bottom:32px}
-article a{margin-top:auto;color:#00674c}
-#signup{background:#e5f6ef}
-label{font-weight:bold;display:block;margin-bottom:14px}
-input,select{display:block;width:100%;min-width:0;border:1px solid #798999;border-radius:7px;padding:11px;font-weight:400;margin-top:5px;background:white;color:#102740}
-button{width:100%;background:#102740;color:white}
-[role=alert]{color:#a21925;font-size:14px}
-footer.wrap{padding:30px 0;font-size:14px}
-@media(max-width:767px){nav a:first-of-type{display:none}nav,b{gap:5px;font-size:16px}.wrap{padding:42px 0}.hero svg.w-full{max-width:300px;margin:auto}.cta{width:100%}form{padding:18px}}
+body {
+  font:
+    16px/1.55 Arial,
+    sans-serif;
+  color: #102740;
+}
+header,
+.hero {
+  background: #091e34;
+  color: white;
+}
+nav,
+.wrap {
+  width: min(1120px, 90%);
+  margin: auto;
+  padding: 72px 0;
+}
+nav,
+b,
+a,
+small,
+button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+nav {
+  padding: 22px 0;
+  border-bottom: 1px solid #ffffff30;
+  gap: 30px;
+}
+b {
+  margin-right: auto;
+  font-size: 20px;
+  letter-spacing: -0.8px;
+}
+b svg,
+.hero small,
+em,
+nav a:last-child {
+  color: #69f2bd;
+}
+a,
+button {
+  font-weight: bold;
+  width: fit-content;
+  cursor: pointer;
+}
+a:hover {
+  text-decoration: underline;
+}
+small {
+  font: bold 12px monospace;
+  letter-spacing: 1.4px;
+  color: #00674c;
+}
+h1,
+h2,
+h3 {
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.055em;
+  margin: 20px 0;
+}
+h1 {
+  font-size: clamp(42px, 6.4vw, 82px);
+}
+em {
+  font-style: normal;
+}
+h2 {
+  font-size: clamp(36px, 4vw, 54px);
+  margin-bottom: 32px;
+}
+h3 {
+  font-size: 26px;
+  margin-top: 38px;
+}
+p {
+  max-width: 440px;
+  color: #46596d;
+}
+.hero p {
+  color: #ccdaea;
+  font-size: 18px;
+}
+.cta,
+button {
+  padding: 16px 24px;
+  background: #69f2bd;
+  color: #091e34;
+  border-radius: 9px;
+  margin-top: 30px;
+  justify-content: center;
+}
+article,
+form {
+  padding: 28px;
+  border: 1px solid #dce6eb;
+  border-radius: 18px;
+  background: white;
+}
+article {
+  display: flex;
+  flex-direction: column;
+}
+article p {
+  margin-bottom: 32px;
+}
+article a {
+  margin-top: auto;
+  color: #00674c;
+}
+#signup {
+  background: #e5f6ef;
+}
+label {
+  font-weight: bold;
+  display: block;
+  margin-bottom: 14px;
+}
+input,
+select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #798999;
+  border-radius: 7px;
+  padding: 11px;
+  font-weight: 400;
+  margin-top: 5px;
+  background: white;
+  color: #102740;
+}
+button {
+  width: 100%;
+  background: #102740;
+  color: white;
+}
+[role="alert"] {
+  color: #a21925;
+  font-size: 14px;
+}
+footer.wrap {
+  padding: 30px 0;
+  font-size: 14px;
+}
+@media (max-width: 767px) {
+  nav a:first-of-type {
+    display: none;
+  }
+  nav,
+  b {
+    gap: 5px;
+    font-size: 16px;
+  }
+  .wrap {
+    padding: 42px 0;
+  }
+  .hero svg.w-full {
+    max-width: 300px;
+    margin: auto;
+  }
+  .cta {
+    width: 100%;
+  }
+  form {
+    padding: 18px;
+  }
+}
