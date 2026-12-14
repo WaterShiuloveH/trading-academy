@@ -1,3 +1,4 @@
+import "@fontsource-variable/inter";
 import "./style.css";
 export const metadata = {
   title: "Trading Academy | Online courses for beginners",
@@ -6,7 +7,7 @@ export const metadata = {
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <body>{children}</body>
     </html>
   );

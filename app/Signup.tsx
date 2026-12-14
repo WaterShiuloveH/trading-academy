@@ -45,7 +45,8 @@ export default function Signup() {
   }
   if (status === "done")
     return (
-      <article role="status">
+      <article role="status" className="confirmation">
+        <span aria-hidden="true">✓</span>
         <h3>Thank you for signing up!</h3>You’ve successfully registered for
         Trading Academy.
       </article>
@@ -77,7 +78,7 @@ export default function Signup() {
                 ))}
               </select>
             ) : (
-              <div className="flex items-center gap-2">
+              <span className="flex items-center gap-2">
                 {key === "whatsapp" && country && (
                   <span>+{getCountryCallingCode(country)}</span>
                 )}
@@ -88,7 +89,7 @@ export default function Signup() {
                   }
                   autoComplete={key === "whatsapp" ? "tel" : key}
                 />
-              </div>
+              </span>
             )}
             {errors[key] && (
               <span id={key + "-error"} role="alert">
@@ -101,7 +102,7 @@ export default function Signup() {
       {status === "error" && (
         <p role="alert">Registration failed. Please try again.</p>
       )}
-      <button disabled={isSubmitting}>
+      <button disabled={isSubmitting} aria-busy={isSubmitting}>
         {isSubmitting ? "Signing up…" : "Sign up now"}
       </button>
     </form>
