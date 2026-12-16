@@ -1,34 +1,92 @@
 # Trading Academy
 
-Mobile-first Next.js landing page for three introductory courses. Course copy and the SVG illustration are examples. No account, database, analytics container or external credentials are required.
+A mobile-first landing page where beginners in Nigeria, South Africa and Kenya can explore three trading courses and sign up online. Built with Next.js, TypeScript and Tailwind CSS.
+
+**Demo only.** The mock API validates each submission and discards it. Use fictional details. No database, CRM, analytics account or environment variables are required.
 
 ## Run locally
 
-Use Node.js 24 with npm. Run `npm ci`, then `npm run dev`. Open [the campaign example](http://localhost:3000/?utm_source=facebook&ref_code=NG1).
-
-## Check the build
+Use **Node.js 24** and npm. From the repository root, install dependencies and start the development server.
 
 ```sh
-npm run lint
+npm ci
+npm run dev
+```
+
+Open [the landing page](http://localhost:3000) or use the URL printed in your terminal if port 3000 is busy. Save a file to see changes automatically. Press **Ctrl+C** to stop the server.
+
+For a production preview, stop the development server and run the following commands. Rebuild after changing the source.
+
+```sh
 npm run build
-npm run typecheck
-npm test
+npm start
+```
+
+## Try a signup
+
+1. Open [a sample campaign](http://localhost:3000/?utm_source=facebook&ref_code=NG1#signup) and open **DevTools → Network**.
+2. Click **Sign up now** with the form empty. All four fields should show errors. Each error clears as you correct the field.
+3. Enter the sample details below and submit again.
+
+| Field | Sample input |
+| --- | --- |
+| Full name | Alex Example |
+| Email address | alex@example.org |
+| Country | Nigeria |
+| WhatsApp number | 08012345678 |
+
+**Check the request.** Select `POST /api/signup` in Network. The form uses the same origin as the page. The payload should include `whatsapp: "+2348012345678"`, `utm_source: "facebook"` and `ref_code: "NG1"`.
+
+**Check the result.** A successful request returns HTTP 200 with `{"success":true}` and displays “Thank you for signing up!” Run this in the browser console to check the event.
+
+```js
+window.dataLayer?.filter(entry => entry.event === "academy_signup")
+```
+
+Expect one event per successful submission, with no personal details. Invalid API requests return HTTP 400. If a request fails, the form keeps the entered values for a retry and sends no signup event.
+
+**Campaign attribution.** Opening a URL with either campaign parameter replaces both values in the tab’s session storage. An omitted value becomes `null`. A visit without either parameter reuses the saved pair, if available.
+
+## Run checks
+
+| Command | What it checks |
+| --- | --- |
+| `npm run lint` | ESLint rules |
+| `npm run typecheck` | TypeScript types |
+| `npm test` | Form validation, API responses, tracking, retries and structural accessibility |
+
+### Browser tests
+
+Playwright checks the signup and retry flow in Chromium, Firefox and WebKit. It also checks ten viewport widths. Below 360px, the page keeps its 360px layout and scrolls horizontally.
+
+```sh
 npx playwright install chromium firefox webkit
+npm run build
 npm run test:e2e
 ```
 
-Playwright starts the production build on 127.0.0.1:3431. Stop any older preview on that port before testing. The browser suite checks ten widths (including a 360px minimum layout width), validation, a failed submission and a successful retry. Vitest covers the API, phone parsing, campaign attribution, timeouts, duplicate submissions and structural accessibility. The DOM audit excludes visual contrast.
+Playwright starts a production server on port **3431** or reuses one already running there. Stop any stale preview first. To debug one browser, run `npm run test:e2e -- --project=firefox --headed`.
 
-For a mobile Lighthouse report, start `npm start -- -H 127.0.0.1 -p 3431` and run `npm run audit:mobile` in another terminal with Chrome installed. Open lighthouse.html locally. Browser checks require permission to launch browser processes.
+### Mobile Lighthouse report
 
-Development and production builds regenerate phone metadata for Nigeria, South Africa and Kenya. When adding markets, update both lib/schema.ts and scripts/phone-data.mjs and rerun the build and tests.
+With Chrome installed and a current production build, run `npm start -- -H 127.0.0.1 -p 3431` in one terminal. Run `npm run audit:mobile` in another, then open `lighthouse.html` in the repository root.
 
-## Verify a registration
+## Where to make changes
 
-Use synthetic details only. Inspect POST /api/signup in DevTools. The form sends name, email, country, international WhatsApp number, utm_source and ref_code. A new campaign replaces both tags in session storage. Missing tags default to null. The shared schema checks number plausibility, not WhatsApp ownership.
+| Area | Files |
+| --- | --- |
+| Courses and layout | [Homepage](app/page.tsx) · [Styles](app/style.css) |
+| Registration | [Form](app/Signup.tsx) · [Shared validation](lib/schema.ts) |
+| Campaigns and events | [Tracking](lib/tracking.ts) |
+| Supported phone formats | [Metadata generator](scripts/phone-data.mjs) · [Country list](lib/schema.ts) |
 
-The mock validates and discards submissions. Invalid input returns 400. A successful response shows confirmation and pushes one academy_signup event to window.dataLayer without personal details. Check it in the console. Block the request to test retry behavior.
+When adding a country, update both the generator and the country list. Development and production builds regenerate the phone metadata. Validation checks number plausibility only. It cannot verify WhatsApp ownership.
 
-## CRM integration
+## Connect a CRM
 
-Replace the delay in app/api/signup/route.ts with a server-only CRM client. Normalize the validated phone again on the server. Map name to full_name, whatsapp to mobilephone and ref_code to referral_code. Pass email, country and utm_source through to corresponding CRM fields. Keep credentials in server environment variables. Upsert by normalized email with an idempotency key for retries. Return success only after CRM acknowledgement. On timeout or upstream error return a generic failure and log only a request ID. Before collecting real leads, add rate limiting, a privacy notice and appropriate consent handling.
+1. Replace the simulated delay in the [signup route](app/api/signup/route.ts) with a server-side CRM call. Keep credentials in server-only environment variables.
+2. Validate and normalize the phone number on the server. Map `name` to `full_name`, `whatsapp` to `mobilephone` and `ref_code` to `referral_code`. Pass through `email`, `country` and `utm_source`.
+3. Create or update the contact by normalized email. Use an idempotency key to avoid duplicate operations on retries.
+4. Return success only after the CRM confirms the write. On timeout or failure, return a generic error and log a request ID without personal details.
+
+Before collecting real leads, add rate limiting, a privacy notice and appropriate consent handling.
