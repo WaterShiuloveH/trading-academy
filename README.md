@@ -45,7 +45,32 @@ window.dataLayer?.filter(entry => entry.event === "academy_signup")
 
 Expect one event per successful submission, with no personal details. Invalid API requests return HTTP 400. If a request fails, the form keeps the entered values for a retry and sends no signup event.
 
-**Campaign attribution.** Opening a URL with either campaign parameter replaces both values in the tab’s session storage. An omitted value becomes `null`. A visit without either parameter reuses the saved pair, if available.
+## Test campaign attribution
+
+Open each link, submit the sample form and compare **DevTools → Network → signup → Payload** with the expected values below. Use the same host and port throughout.
+
+| Test URL | Expected `utm_source` | Expected `ref_code` |
+| --- | --- | --- |
+| [Both parameters](http://localhost:3000/?utm_source=facebook&ref_code=NG001) | `facebook` | `NG001` |
+| [Source only](http://localhost:3000/?utm_source=google) | `google` | `null` |
+| [Referral only](http://localhost:3000/?ref_code=ABC123) | `null` | `ABC123` |
+| [Empty values](http://localhost:3000/?utm_source=&ref_code=) | `null` | `null` |
+| [Parameters before the signup anchor](http://localhost:3000/?utm_source=instagram&ref_code=IG01#signup) | `instagram` | `IG01` |
+
+**Check persistence.** Open the first link, then enter `http://localhost:3000/` in the same tab. Without either parameter, the page reuses the saved pair. Run this in the Console to confirm that `facebook` and `NG001` are still present.
+
+```js
+JSON.parse(sessionStorage.getItem("academy"))
+```
+
+Supplying either parameter replaces the entire pair. For example, visiting the source-only URL now clears the previous referral code.
+
+**Test a fresh visit.** Run the following in the Console on the local site. After the page loads, submit again. Both fields in the request should be `null`.
+
+```js
+sessionStorage.removeItem("academy")
+location.assign("/")
+```
 
 ## Run checks
 
