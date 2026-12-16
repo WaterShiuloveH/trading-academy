@@ -5,3 +5,7 @@ node_modules/
 test-results/
 .DS_Store
 lighthouse.html
+
+# Next.js generated files
+/next-env.d.ts
+/AGENTS.md
