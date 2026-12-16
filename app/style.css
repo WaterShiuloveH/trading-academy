@@ -1,5 +1,6 @@
 @import "tailwindcss";
 body {
+  min-width: 360px;
   font:
     16px/1.55 "Inter Variable",
     Arial,
