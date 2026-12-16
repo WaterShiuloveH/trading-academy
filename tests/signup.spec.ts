@@ -12,7 +12,12 @@ test("mobile registration and retry", async ({ page, request }) => {
   await page.getByText("Get started").click();
   const submit = page.getByRole("button");
   await submit.click();
-  await expect(page.getByRole("alert")).toHaveCount(4);
+  await expect(page.locator("#signup form").getByRole("alert")).toHaveText([
+    "Enter your name.",
+    "Enter a valid email address.",
+    "Select your country.",
+    "Enter your WhatsApp number.",
+  ]);
   await page.locator("[name=name]").fill("Example");
   await page.locator("input[type=email]").fill("test@example.org");
   await page.locator("select").selectOption("Nigeria");
